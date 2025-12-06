@@ -9,7 +9,11 @@ import { useToast } from '@/components/ui/use-toast';
 
 function OrderEditDialog({ order, onClose, onSave }) {
   const { toast } = useToast();
-  const [formData, setFormData] = useState({ ...order });
+  const [formData, setFormData] = useState({
+    paymentStatus: order.paymentStatus || 'pago',
+    unpaidAmount: order.unpaidAmount || '',
+    ...order,
+  });
   const [currentCost, setCurrentCost] = useState({ description: '', value: '' });
   const isLocked = (order?.status === 'concluido');
 
@@ -171,6 +175,40 @@ function OrderEditDialog({ order, onClose, onSave }) {
           </div>
 
           <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Status do Pagamento</h3>
+            <div className="space-y-2">
+              <Label htmlFor="edit-paymentStatus" className="text-slate-300">Status do Pagamento</Label>
+              <select
+                id="edit-paymentStatus"
+                name="paymentStatus"
+                value={formData.paymentStatus}
+                onChange={handleInputChange}
+                className="bg-slate-900 border border-slate-600 text-white rounded-md h-10 px-3 text-sm"
+              >
+                <option value="pago">Pago</option>
+                <option value="parcial">Pago Parcialmente</option>
+                <option value="nao_pago">Não Pago</option>
+              </select>
+            </div>
+            {formData.paymentStatus !== 'pago' && (
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-unpaidAmount" className="text-slate-300">Valor em Aberto (R$)</Label>
+                  <Input
+                    id="edit-unpaidAmount"
+                    name="unpaidAmount"
+                    type="number"
+                    step="0.01"
+                    value={formData.unpaidAmount}
+                    onChange={handleInputChange}
+                    className="bg-slate-900 border-slate-600 text-white"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-4">
             <h3 className="text-lg font-semibold">Custos do Pedido</h3>
             
             <div className="grid grid-cols-3 gap-4">
@@ -270,5 +308,4 @@ function OrderEditDialog({ order, onClose, onSave }) {
     </Dialog>
   );
 }
-
 export default OrderEditDialog;

@@ -18,6 +18,19 @@ function OrderList({ orders, onUpdateOrder, onDeleteOrder }) {
     return order.totalValue - totalCosts;
   };
 
+  const getPaymentStatusLabel = (order) => {
+    switch (order.paymentStatus) {
+      case 'pago':
+        return 'Pago';
+      case 'parcial':
+        return 'Pago Parcialmente';
+      case 'nao_pago':
+        return 'Não Pago';
+      default:
+        return 'Não informado';
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -105,6 +118,17 @@ function OrderList({ orders, onUpdateOrder, onDeleteOrder }) {
                       <span className="text-sm">{order.customerAddress}</span>
                     </div>
                   )}
+                  <div className="flex items-center gap-2 text-slate-300">
+                    <DollarSign className="w-4 h-4 text-slate-500" />
+                    <span className="text-sm">
+                      Status pagamento: {getPaymentStatusLabel(order)}
+                      {order.paymentStatus !== 'pago' && order.unpaidAmount > 0 && (
+                        <>
+                          {' '}• Em aberto: R$ {Number(order.unpaidAmount).toFixed(2)}
+                        </>
+                      )}
+                    </span>
+                  </div>
                   <div className="flex items-center gap-2 text-slate-300">
                     <Calendar className="w-4 h-4 text-slate-500" />
                     <span className="text-sm">Entrega: {formatDate(order.deliveryDate)}</span>

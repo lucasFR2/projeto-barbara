@@ -17,6 +17,8 @@ function OrderForm({ onAddOrder }) {
     observations: '',
     totalValue: '',
     deliveryDate: '',
+    paymentStatus: 'nao_pago',
+    unpaidAmount: '',
     costs: []
   });
 
@@ -87,18 +89,25 @@ function OrderForm({ onAddOrder }) {
       return;
     }
 
+    const parsedTotal = parseFloat(formData.totalValue);
+    const parsedUnpaid = formData.unpaidAmount ? parseFloat(formData.unpaidAmount) : 0;
+
     onAddOrder({
       ...formData,
-      totalValue: parseFloat(formData.totalValue)
+      totalValue: parsedTotal,
+      unpaidAmount: parsedUnpaid,
     });
 
     setFormData({
+      clientId: '',
       customerName: '',
       customerAddress: '',
       customerPhone: '',
       observations: '',
       totalValue: '',
       deliveryDate: '',
+      paymentStatus: 'nao_pago',
+      unpaidAmount: '',
       costs: []
     });
   };
@@ -190,6 +199,36 @@ function OrderForm({ onAddOrder }) {
               </div>
               
               <div className="space-y-2">
+                <Label htmlFor="paymentStatus" className="text-slate-300">Status do Pagamento</Label>
+                <select
+                  id="paymentStatus"
+                  name="paymentStatus"
+                  value={formData.paymentStatus}
+                  onChange={handleInputChange}
+                  className="bg-slate-800 border border-slate-600 text-white rounded-md h-10 px-3 text-sm"
+                >
+                  <option value="pago">Pago</option>
+                  <option value="parcial">Pago Parcialmente</option>
+                  <option value="nao_pago">Não Pago</option>
+                </select>
+              </div>
+            </div>
+
+            {formData.paymentStatus !== 'pago' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="unpaidAmount" className="text-slate-300">Valor em Aberto (R$)</Label>
+                  <Input
+                    id="unpaidAmount"
+                    name="unpaidAmount"
+                    type="number"
+                    step="0.01"
+                    value={formData.unpaidAmount}
+                    onChange={handleInputChange}
+                    className="bg-slate-800 border-slate-600 text-white"
+                  />
+                </div>
+              <div className="space-y-2">
                 <Label htmlFor="deliveryDate" className="text-slate-300">Data de Entrega</Label>
                 <Input
                   id="deliveryDate"
@@ -200,7 +239,8 @@ function OrderForm({ onAddOrder }) {
                   className="bg-slate-800 border-slate-600 text-white"
                 />
               </div>
-            </div>
+              </div>
+            )}
             
             <div className="space-y-2">
               <Label htmlFor="observations" className="text-slate-300">Observações</Label>
