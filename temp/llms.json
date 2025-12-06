@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2025-12-06T15:30:24.108Z",
+  "models": [
+    {
+      "name": "stub-model",
+      "provider": "local",
+      "version": "0.0.1"
+    }
+  ]
+}
